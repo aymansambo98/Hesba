@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The service only listens to the ride apps listed in packageNames.
+  Verify each package name on your phone (Play Store link: ...details?id=<package>)
+  and add or remove apps as needed.
+  It never performs clicks or gestures: no canPerformGestures, no performAction in code.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowContentChanged|typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagDefault"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/accessibility_desc"
+    android:notificationTimeout="200"
+    android:packageNames="sinet.startup.inDriver,com.ubercab.driver,com.didiglobal.driver" />
