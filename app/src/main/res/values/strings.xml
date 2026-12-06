@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">حسبة الرحلة</string>
+    <string name="accessibility_desc">بيقرا طلبات الرحلات جوه تطبيقات التوصيل المدعومة بس، وبيعرض فقاعة بالحسبة فوق الشاشة. مش بيضغط ولا بيقبل ولا بيرفض أي طلب.</string>
+</resources>

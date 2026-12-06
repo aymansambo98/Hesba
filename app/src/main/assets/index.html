@@ -1,0 +1,318 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حسبة الرحلة</title>
+<style>
+:root{
+  --bg:#0e1318;--surface:#161d26;--surface2:#1d2631;--line:#28333f;
+  --fg:#e8edf3;--muted:#8f9cac;--accent:#6aa3ff;--accent-fg:#071120;
+  --good:#3ecf8e;--warn:#f2b441;--bad:#f06a5f;--idle:#7d8a9a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Noto Sans Arabic","Noto Naskh Arabic",sans-serif;font-size:15px;line-height:1.55}
+main{padding:18px 16px 110px;max-width:640px;margin:0 auto}
+h1{font-size:1.5rem;margin:0}
+h2{font-size:1.05rem;margin:22px 0 10px}
+p{margin:0}
+.sub{color:var(--muted);font-size:.86rem}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.back{background:none;border:0;color:var(--fg);font-size:1.4rem;padding:4px 8px;cursor:pointer}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 14px}
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:600}
+.row .t span{display:block;color:var(--muted);font-size:.82rem}
+.row .go{color:var(--muted);font-size:1.2rem}
+a.row,.row.link{color:inherit;text-decoration:none;cursor:pointer}
+.ic{width:38px;height:38px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;flex:none;font-weight:700;color:var(--accent)}
+.status{border-radius:14px;padding:16px;margin-bottom:14px;border:1px solid var(--line);background:var(--surface)}
+.status.on{border-color:color-mix(in srgb,var(--good) 55%,var(--line))}
+.status.off{border-color:color-mix(in srgb,var(--warn) 60%,var(--line))}
+.status h3{margin:0 0 4px;font-size:1.1rem}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:10px;padding:10px 16px;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.full{width:100%}
+.btn.sm{padding:6px 12px;font-size:.85rem}
+.btn.danger{color:var(--bad)}
+.f{display:flex;flex-direction:column;gap:5px;padding:10px 0}
+.f label,.lab{font-size:.84rem;color:var(--muted);font-weight:500}
+.f small{color:var(--muted);font-size:.76rem}
+input[type=number],input[type=text],textarea{font:inherit;color:var(--fg);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+input[type=number]{direction:ltr;text-align:right}
+textarea{min-height:60px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;background:var(--surface2);border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:7px 14px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+.sw{position:relative;width:46px;height:26px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.15s}
+.sw i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+.sw input:checked+i{background:var(--good)}
+.sw input:checked+i::after{inset-inline-start:23px}
+.sw input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;padding:0 14px}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 0}
+summary::-webkit-details-marker{display:none}
+summary .t{flex:1}
+summary .t b{display:block}
+summary .t span{display:block;color:var(--muted);font-size:.82rem}
+summary::after{content:"‹";color:var(--muted);font-size:1.3rem;transform:rotate(-90deg);transition:.15s}
+details[open] summary::after{transform:rotate(90deg)}
+details .body{padding:0 0 12px;border-top:1px solid var(--line)}
+.sep{height:1px;background:var(--line);margin:8px 0}
+.cost{background:var(--surface2);border-radius:10px;padding:10px 12px;margin-top:6px}
+.cost b{color:var(--accent)}
+.tags{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.tag{padding:10px 12px;border-radius:10px;font-weight:600;border:1px solid}
+.tag.g{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent);background:color-mix(in srgb,var(--good) 12%,transparent)}
+.tag.w{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.tag.b{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.tag.i{color:var(--idle);border-color:color-mix(in srgb,var(--idle) 45%,transparent);background:color-mix(in srgb,var(--idle) 12%,transparent)}
+.tag.o{color:var(--good);border-color:var(--good);background:transparent}
+.mock{border-radius:14px;padding:12px;background:linear-gradient(135deg,#243140,#1a232d);margin-bottom:12px}
+.mockbar{border-radius:12px;padding:10px;background:rgb(22 29 38 / var(--op,1));border:1px solid var(--line)}
+.mockbar .v{display:inline-block;background:var(--good);color:#06180f;font-weight:700;border-radius:8px;padding:5px 14px}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center}
+.cells div{background:var(--surface2);border-radius:8px;padding:6px 2px;font-weight:700;font-variant-numeric:tabular-nums}
+.cells small{display:block;color:var(--muted);font-weight:400;font-size:.68rem}
+input[type=range]{width:100%;accent-color:var(--accent);direction:ltr}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .t{flex:1;min-width:0}
+.item .t span{display:block;color:var(--muted);font-size:.8rem}
+nav{position:fixed;inset:auto 0 0 0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav a{flex:1;text-align:center;color:var(--muted);text-decoration:none;font-size:.78rem;padding:6px 4px;border-radius:10px}
+nav a.on{color:var(--accent);font-weight:700;background:var(--surface2)}
+nav a b{display:block;font-size:1.15rem}
+#toast{position:fixed;inset-inline:16px;bottom:90px;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:10px;text-align:center;opacity:0;pointer-events:none;transition:.2s;z-index:9}
+#toast.show{opacity:1}
+.hero{padding:6px 0 14px}
+</style>
+</head>
+<body>
+<main id="view"></main>
+<nav id="nav">
+  <a href="#help" data-n="help"><b>؟</b>المساعدة</a>
+  <a href="#settings" data-n="settings"><b>⚙</b>الإعدادات</a>
+  <a href="#home" data-n="home"><b>⌂</b>الرئيسية</a>
+</nav>
+<div id="toast" role="status"></div>
+
+<script>
+/* ---------- bridge (Android in the app, localStorage mock in a browser) ---------- */
+var A = window.Android || {
+  load: function(){ try{return localStorage.getItem("cfg")||"{}"}catch(e){return "{}"} },
+  save: function(j){ try{localStorage.setItem("cfg",j)}catch(e){} },
+  serviceOn: function(){ return window.__svc===true },
+  openAccessibility: function(){ toast("هيفتح إعدادات إمكانية الوصول") },
+  sample: function(m){ toast("صوت تجريبي: "+m) },
+  reportsCount: function(){ return 2 },
+  copyReports: function(){ toast("اتنسخت البلاغات") }
+};
+
+var DEF = {
+  readerOn:true, minPpk:5, ppkBasis:"gross", longOn:false, longKm:15, longPpk:4, hourMin:null,
+  vehicle:"car", fuelType:"92", fuelPrice:null, consumption:null, maintenance:null,
+  totalMin:null,totalMax:null,pickMin:null,pickMax:null,tripMin:null,tripMax:null, pickCount:"always",
+  minRating:4.5, pays:{cash:true,wallet:true,card:false,instapay:true}, words:"",
+  apps:{
+    indrive:{commission:null,minTrips:null,staleMin:null,multiDest:"normal",words:""},
+    uber:{commission:null,maxPickMin:null,longFlag:"normal",words:""},
+    didi:{commission:null,words:""}
+  },
+  alert:{on:true,mode:"sound",speak:false},
+  areas:{avoid:[],prefer:[]},
+  ui:{opacity:100,marker:"normal",autoStopHours:3}
+};
+function merge(a,b){ for(var k in b){ if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])){ a[k]=merge(a[k]&&typeof a[k]==="object"?a[k]:{},b[k]) } else a[k]=b[k] } return a }
+var cfg; try{ cfg = merge(JSON.parse(JSON.stringify(DEF)), JSON.parse(A.load()||"{}")) }catch(e){ cfg=JSON.parse(JSON.stringify(DEF)) }
+function get(p){ return p.split(".").reduce(function(o,k){return o==null?o:o[k]},cfg) }
+function set(p,v){ var ps=p.split("."),o=cfg; for(var i=0;i<ps.length-1;i++){ if(typeof o[ps[i]]!=="object"||o[ps[i]]===null) o[ps[i]]={}; o=o[ps[i]] } o[ps[ps.length-1]]=v; persist() }
+var t0; function persist(){ clearTimeout(t0); t0=setTimeout(function(){ A.save(JSON.stringify(cfg)) },120) }
+function toast(m){ var t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(function(){t.classList.remove("show")},1800) }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]}) }
+
+/* ---------- field builders ---------- */
+function N(k,label,o){ o=o||{}; var v=get(k); return '<div class="f"><label for="'+k+'">'+label+'</label><input id="'+k+'" type="number" inputmode="decimal" step="any" data-k="'+k+'" value="'+(v==null?"":v)+'" placeholder="'+(o.ph||"")+'">'+(o.hint?'<small>'+o.hint+'</small>':"")+'</div>' }
+function T(k,label,o){ o=o||{}; return '<div class="f"><label for="'+k+'">'+label+'</label><textarea id="'+k+'" data-k="'+k+'" placeholder="'+(o.ph||"")+'">'+esc(get(k))+'</textarea>'+(o.hint?'<small>'+o.hint+'</small>':"")+'</div>' }
+function C(k,label,opts,o){ o=o||{}; var v=get(k); return '<div class="f"><span class="lab">'+label+'</span><div class="chips" role="group">'+opts.map(function(x){ return '<button type="button" class="chip'+(String(v)===String(x[0])?" on":"")+'" data-chip="'+k+'" data-v="'+x[0]+'">'+x[1]+'</button>' }).join("")+'</div>'+(o.hint?'<small>'+o.hint+'</small>':"")+'</div>' }
+function SW(k,label,sub){ return '<div class="row"><div class="t"><b>'+label+'</b>'+(sub?'<span>'+sub+'</span>':"")+'</div><label class="sw"><input type="checkbox" data-k="'+k+'" '+(get(k)?"checked":"")+' aria-label="'+label+'"><i></i></label></div>' }
+function D(title,sub,icon,body,open){ return '<details'+(open?" open":"")+'><summary><span class="ic">'+icon+'</span><span class="t"><b>'+title+'</b><span>'+sub+'</span></span></summary><div class="body">'+body+'</div></details>' }
+function head(title,back){ return '<div class="top">'+(back?'<button class="back" data-back aria-label="رجوع">›</button>':"")+'<h1>'+title+'</h1></div>' }
+
+function costPerKm(){
+  var cons=get("consumption"); if(cons==null) cons={car:8,moto:3,scooter:2.5}[get("vehicle")]||8;
+  return (get("fuelPrice")||0)*cons/100+(get("maintenance")||0);
+}
+function fmt(n){ return (Math.round(n*100)/100).toString() }
+function ppkSummary(){ return fmt(get("minPpk")||0)+" ج/كم أو أكتر" }
+function listSummary(a){ return a.length? a.map(function(x){return x.name}).join("، ") : "لسه ما ضفتش مناطق" }
+
+/* ---------- pages ---------- */
+var pages={
+home:function(){
+  var on=A.serviceOn();
+  return '<div class="hero"><h1>حسبة الرحلة</h1><p class="sub">حاسبة طلبات التوصيل جنب إيدك</p></div>'+
+  '<div class="status '+(on?"on":"off")+'"><h3>'+(on?"الخدمة شغالة":"الخدمة مش مفعّلة")+'</h3><p class="sub">'+(on?"افتح تطبيق الطلبات وهتلاقي علامة جنب كل طلب وشريط الحكم على الطلب المفتوح.":"فعّل «حسبة الرحلة» من إعدادات إمكانية الوصول عشان تقدر تقرا الطلبات.")+'</p>'+(on?"":'<div style="margin-top:10px"><button class="btn pri" data-act="acc">افتح إعدادات إمكانية الوصول</button></div>')+'</div>'+
+  '<div class="card">'+
+    SW("readerOn","القارئ",get("readerOn")?"شغّال وبيقرا الطلبات":"واقف")+
+    '<a class="row" href="#rules"><span class="ic">≡</span><span class="t"><b>قواعدي</b><span>'+ppkSummary()+'</span></span><span class="go">‹</span></a>'+
+    '<a class="row" href="#alerts"><span class="ic">♪</span><span class="t"><b>التنبيه</b><span>'+(get("alert.on")?(get("alert.mode")==="vibrate"?"صوت واهتزاز":"صوت بس")+" لما الطلب يناسبك":"واقف")+'</span></span><span class="go">‹</span></a>'+
+    '<a class="row" href="#areas"><span class="ic">⌖</span><span class="t"><b>مناطقي</b><span>'+(get("areas.avoid").length+get("areas.prefer").length?(get("areas.avoid").length+" بتتجنبها · "+get("areas.prefer").length+" بتفضّلها"):"لسه ما ضفتش مناطق")+'</span></span><span class="go">‹</span></a>'+
+  '</div><p class="sub" style="margin-top:14px">القرار دايماً ليك. التطبيق بيقرا الشاشة بس ومش بيضغط ولا بيقبل ولا بيرفض أي طلب.</p>';
+},
+
+rules:function(){
+  var cost=costPerKm();
+  var price=
+    N("minPpk","أقل سعر للكيلو تقبله (ج) *",{ph:"مثلاً 5"})+
+    C("ppkBasis","سعر الكيلو ده",[["gross","قبل العمولة"],["net","صافي بعد العمولة"]],{hint:"بنقارنه بالأجرة المكتوبة على الطلب."})+
+    SW("longOn","سعر تاني للمشاوير الطويلة","لو المشوار بالكيلومترات اللي تحت أطول من الحد")+
+    (get("longOn")?'<div class="two">'+N("longKm","المشوار الطويل من (كم)")+N("longPpk","أقل سعر للكيلو (ج)")+'</div>':"")+
+    N("hourMin","أقل أجر في الساعة (ج)",{hint:"اختياري. بيتحسب من وقت الاستلام والمشوار."})+
+    '<div class="sep"></div><span class="lab">تكلفة العربية</span>'+
+    C("vehicle","بتشتغل بإيه",[["car","عربية"],["moto","موتوسيكل"],["scooter","سكوتر"]])+
+    C("fuelType","نوع البنزين",[["80","بنزين 80"],["92","بنزين 92"],["95","بنزين 95"]])+
+    '<div class="two">'+N("fuelPrice","سعر لتر البنزين (ج)",{ph:"اكتب سعر اللتر"})+N("consumption","استهلاك لكل 100 كم (لتر)",{ph:{car:"8",moto:"3",scooter:"2.5"}[get("vehicle")]})+'</div>'+
+    N("maintenance","صيانة الكيلو (ج)",{hint:"زيت وكاوتش وفرامل وقطع غيار. اختياري."})+
+    '<div class="cost">الكيلو بيكلفك حوالي <b id="costOut">'+fmt(cost)+'</b> ج</div>';
+  var dist=
+    '<span class="lab">الطلب كله بالكيلو</span><div class="two">'+N("totalMin","من",{ph:"من غير حد"})+N("totalMax","لحد",{ph:"من غير حد"})+'</div>'+
+    '<span class="lab">مسافة الاستلام</span><div class="two">'+N("pickMin","من",{ph:"من غير حد"})+N("pickMax","لحد",{ph:"من غير حد"})+'</div>'+
+    '<span class="lab">مسافة المشوار</span><div class="two">'+N("tripMin","من",{ph:"من غير حد"})+N("tripMax","لحد",{ph:"من غير حد"})+'</div>'+
+    C("pickCount","مسافة الاستلام في سعر الكيلو",[["always","تتحسب دايماً"],["from1","من 1 كم"],["from2","من 2 كم"],["from3","من 3 كم"]],{hint:"لو الاستلام أقل من الرقم ده مش بيتحسب عليك."});
+  var rider=
+    N("minRating","أقل تقييم للراكب",{ph:"مثلاً 4.5"})+
+    '<span class="lab">طرق الدفع اللي بتقبلها</span><div class="chips" style="margin:6px 0">'+
+      [["cash","كاش"],["wallet","محفظة موبايل"],["instapay","انستاباي"],["card","كارت"]].map(function(p){ return '<button type="button" class="chip'+(get("pays."+p[0])?" on":"")+'" data-toggle="pays.'+p[0]+'">'+p[1]+'</button>' }).join("")+'</div>'+
+    '<small class="sub">لو الدفع مش مكتوب على الطلب مش بنحكم عليه بيه.</small>'+
+    T("words","كلمات في ملاحظة الراكب تخليك تتجاهل الطلب",{ph:"كل كلمة في سطر أو افصل بفاصلة"});
+  var apps=
+    D("إن درايف","أكتر من وجهة بره قواعدي","iD",
+      N("apps.indrive.commission","عمولة التطبيق (%)")+N("apps.indrive.minTrips","أقل عدد رحلات للراكب")+N("apps.indrive.staleMin","نبّهني لو الطلب أقدم من (دقيقة)")+
+      C("apps.indrive.multiDest","الطلبات اللي فيها أكتر من وجهة",[["normal","عادي"],["skip","سيبها"],["own","بره قواعدي"]])+
+      T("apps.indrive.words","كلمات تتجاهلها في إن درايف"))+
+    D("أوبر","نبهني على المشوار الطويل","U",
+      N("apps.uber.commission","عمولة التطبيق (%)",{hint:"سيبها فاضية لو الأجرة صافي."})+N("apps.uber.maxPickMin","أبعد استلام بالدقايق")+
+      C("apps.uber.longFlag","المشوار الطويل",[["normal","عادي"],["warn","نبهني"]],{hint:"الطول بيتحدد من «سعر تاني للمشاوير الطويلة»."})+
+      T("apps.uber.words","كلمات تتجاهلها في أوبر"))+
+    D("ديدي","القواعد المشتركة بس","D",
+      N("apps.didi.commission","عمولة التطبيق (%)")+T("apps.didi.words","كلمات تتجاهلها في ديدي"));
+  return head("قواعدي",true)+'<p class="sub" style="margin-bottom:12px">الخانة اللي عليها * أساسية والباقي اختياري. التغييرات بتتحفظ لوحدها.</p>'+
+    '<h2>قواعدك على كل التطبيقات</h2>'+
+    D("السعر والتكلفة",ppkSummary(),"ج",price,true)+
+    D("المسافة","من غير حدود","كم",dist)+
+    D("الراكب والدفع","تقييم "+get("minRating")+" وطرق الدفع","◉",rider)+
+    '<a class="card row link" href="#areas" style="display:flex;margin-bottom:12px;padding:13px 14px"><span class="ic">⌖</span><span class="t"><b>مناطقي</b><span>'+listSummary(get("areas.avoid").concat(get("areas.prefer")))+'</span></span><span class="go">‹</span></a>'+
+    '<h2>قواعد خاصة بكل تطبيق</h2>'+apps+
+    '<div style="margin-top:8px"><button class="btn pri full" data-act="saved">احفظ قواعدي</button></div>';
+},
+
+alerts:function(){
+  return head("تنبيه الفرصة",true)+
+  '<div class="card"><div class="f"><b>امتى بيرنّ</b><p class="sub">لما الطلب يعدّي كل قواعدك ومفيش حاجة محتاجة نظرتك. بنتجاهل الطلبات اللي لسه فيها تفاصيل ناقصة.</p><div><button class="btn sm" data-go="rules">غيّر قواعدك</button></div></div></div>'+
+  '<div class="card" style="margin-top:12px">'+SW("alert.on","نبّهني بالفرصة",get("alert.on")?"شغّال":"واقف")+'</div>'+
+  '<div class="card" style="margin-top:12px">'+C("alert.mode","شكل التنبيه",[["sound","صوت بس"],["vibrate","صوت واهتزاز"]])+'<div style="padding-bottom:10px"><button class="btn" data-act="sample">اسمع تنبيه الفرصة</button></div></div>'+
+  '<div class="card" style="margin-top:12px">'+SW("alert.speak","قول التنبيه بصوت","بعد الرنة بيقول السعر والاستلام")+'</div>';
+},
+
+areas:function(){
+  function block(kind,title,color,hint){
+    var items=get("areas."+kind);
+    return '<div class="card" style="margin-top:12px"><div class="row"><span class="ic" style="color:var(--'+color+')">'+(kind==="avoid"?"✕":"♥")+'</span><span class="t"><b>'+title+'</b><span>'+(items.length? items.length+" منطقة":"لسه ما ضفتش")+'</span></span></div>'+
+      items.map(function(x,i){ return '<div class="item"><div class="t"><b>'+esc(x.name)+'</b><span>'+esc(x.keywords||"")+'</span></div><button class="btn sm danger" data-del="'+kind+':'+i+'">امسح</button></div>' }).join("")+
+      '<p class="sub" style="padding:8px 0">'+hint+'</p>'+
+      '<form data-add="'+kind+'" class="f"><input type="text" name="name" placeholder="اسم المنطقة، مثلاً وسط البلد" aria-label="اسم المنطقة" required><input type="text" name="keywords" placeholder="كلمات تظهر في عنوانها، افصل بفاصلة" aria-label="كلمات المنطقة"><button class="btn full" type="submit">+ أضف منطقة</button></form></div>';
+  }
+  return head("المناطق",true)+'<p class="sub">المناطق شغّالة مع كل قواعدك. التطبيق بيدوّر على الكلمات اللي بتكتبها في نص الطلب (عنوان الاستلام والوصول).</p>'+
+    block("avoid","مناطق بتتجنبها","bad","مثلاً منطقة زحمة أو طريقها صعب. الطلب اللي فيها بيتعلّم أحمر.")+
+    block("prefer","مناطق بتفضّلها","good","مثلاً منطقتك أو منطقة شغلها كتير. الطلب اللي فيها بنسمح فيه بسعر كيلو أقل بنسبة 10%.");
+},
+
+settings:function(){
+  var op=get("ui.opacity");
+  return '<div class="top"><h1>الإعدادات</h1></div>'+
+  '<h2 style="margin-top:0">التشغيل</h2><div class="card">'+
+    '<a class="row" href="#rules"><span class="ic">≡</span><span class="t"><b>قواعدي</b><span>'+ppkSummary()+'</span></span><span class="go">‹</span></a>'+
+    '<a class="row" href="#areas"><span class="ic">⌖</span><span class="t"><b>مناطقي</b><span>'+listSummary(get("areas.avoid").concat(get("areas.prefer")))+'</span></span><span class="go">‹</span></a>'+
+    SW("readerOn","قارئ الطلبات",get("readerOn")?"شغّال وبيقرا الطلبات":"واقف")+'</div>'+
+  '<h2>شكل شريط الحكم</h2><div class="card" style="padding:14px"><div class="mock" id="mock"><div class="mockbar" style="--op:'+(op/100)+'"><span class="v">اقبله</span><div class="cells"><div>120 ج<small>عارض</small></div><div>8.4 كم<small>الإجمالي</small></div><div>95 ج<small>أقل سعر</small></div><div>سهل<small>الطريق</small></div></div></div></div>'+
+    '<div class="f"><label for="opR">وضوح خلفية الشريط <b id="opV">'+op+'%</b></label><input id="opR" type="range" min="30" max="100" step="5" value="'+op+'" data-range="ui.opacity"></div>'+
+    '<div class="f"><b>مكان الشريط</b><small>اسحب الشريط من فوق أي تطبيق وهيفضل في المكان اللي بعدته.</small></div></div>'+
+  '<h2>حجم العلامات على الطلبات</h2><div class="card" style="padding:14px">'+C("ui.marker","",[["small","صغير"],["normal","عادي"],["large","كبير"]])+'<small class="sub">العلامة بتظهر على كل طلب في القايمة.</small></div>'+
+  '<h2>القارئ والتطبيقات اللي ما بتفتحش</h2><div class="card" style="padding:14px"><p class="sub">لو تطبيق بنك أو حكومة رفض يفتح، وقّف القارئ من هنا أو من إعدادات إمكانية الوصول.</p>'+
+    C("ui.autoStopHours","القارئ يقف لوحده لو تطبيق الطلبات ما اتفتحش",[["1","ساعة"],["3","3 ساعات"],["6","6 ساعات"],["0","ما يقفش لوحده"]])+
+    '<button class="btn full" data-act="acc">افتح صفحة القارئ في إعدادات الوصول</button></div>';
+},
+
+help:function(){
+  var n=A.reportsCount();
+  return '<div class="top"><h1>المساعدة</h1></div><h2 style="margin-top:0">بيشتغل إزاي؟</h2><div class="card">'+
+    '<div class="row"><span class="ic">●</span><span class="t"><b>علامة جنب كل طلب</b><span>في قايمة الطلبات تعرف بنظرة الطلبات اللي كسرت قواعدك واللي تفتحها.</span></span></div>'+
+    '<div class="row"><span class="ic">▭</span><span class="t"><b>شريط الحكم فوق الطلب</b><span>لما تفتح طلب: سعر الكيلو والمسافة الكلية وأقل سعر يناسبك وحالة الطريق.</span></span></div>'+
+    '<div class="row"><span class="ic">✋</span><span class="t"><b>إنت اللي بتقرر</b><span>إنت اللي بتقبل أو بتفاوض بإيدك في تطبيق الطلبات.</span></span></div>'+
+    '<div class="row"><span class="ic">♪</span><span class="t"><b>تنبيه وإنت سايق</b><span>لما طلب يغطي سعرك ويعدّي قواعدك هتسمع صوت من غير ما تبص على الشاشة.</span></span></div>'+
+    '<div class="tags"><div class="tag g">أخضر: اقبله</div><div class="tag w">برتقالي: فكّر الأول</div><div class="tag i">رمادي: استنى التفاصيل</div><div class="tag b">أحمر: سيبه</div><div class="tag o">أخضر فاتح: عدّى اللي باين افتحه وشوف المشوار</div></div>'+
+    '<div class="row"><span class="ic">▤</span><span class="t"><b>التطبيقات المدعومة</b><span>إن درايف وأوبر وديدي</span></span></div></div>'+
+  '<h2>بلاغ عن حكم غلط</h2><div class="card" style="padding:14px"><p class="sub">لو الشريط قرا رقم غلط، دوس على «غلط؟» فيه وهنحفظ نص الشاشة على جهازك. البلاغات المحفوظة دلوقتي: <b>'+n+'</b>. انسخها وابعتها عشان نظبط القارئ.</p><div style="margin-top:10px"><button class="btn" data-act="copyrep">انسخ البلاغات</button></div></div>'+
+  '<h2>عن التطبيق</h2><div class="card" style="padding:14px"><p class="sub">حسبة الرحلة تطبيق مستقل وغير تابع لأي تطبيق توصيل. القراءة بتتم على جهازك والبيانات ما بتتبعتش لأي مكان. بنستخدم إذن إمكانية الوصول لقراءة كروت الطلبات في تطبيقات التوصيل المدعومة وبس، وهو مش أداة لذوي الإعاقة.</p></div>';
+}
+};
+
+/* ---------- router ---------- */
+var view=document.getElementById("view");
+function route(){
+  var h=(location.hash||"#home").slice(1); if(!pages[h]) h="home";
+  view.innerHTML=pages[h]();
+  var navKey=({rules:"settings",areas:"settings",alerts:"home"})[h]||h;
+  document.querySelectorAll("nav a").forEach(function(a){ a.classList.toggle("on",a.dataset.n===navKey) });
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- events ---------- */
+function parseVal(el){
+  if(el.type==="checkbox") return el.checked;
+  if(el.type==="number"||el.type==="range"){ if(el.value==="") return null; var n=parseFloat(el.value); return isFinite(n)?n:null }
+  return el.value;
+}
+view.addEventListener("input",function(e){
+  var el=e.target; if(!el.dataset) return;
+  if(el.dataset.range){ set(el.dataset.range,parseVal(el)); var ov=document.getElementById("opV"); if(ov) ov.textContent=el.value+"%"; var mb=document.querySelector(".mockbar"); if(mb) mb.style.setProperty("--op",el.value/100); return }
+  if(el.dataset.k){ set(el.dataset.k,parseVal(el)); if(["fuelPrice","consumption","maintenance"].indexOf(el.dataset.k)>-1){ var c=document.getElementById("costOut"); if(c) c.textContent=fmt(costPerKm()) } }
+});
+view.addEventListener("change",function(e){
+  var el=e.target; if(el.type==="checkbox"&&el.dataset.k){ set(el.dataset.k,el.checked); if(["readerOn","alert.on","longOn"].indexOf(el.dataset.k)>-1) route() }
+});
+view.addEventListener("click",function(e){
+  var el=e.target.closest("[data-chip],[data-toggle],[data-act],[data-back],[data-go],[data-del]"); if(!el) return;
+  if(el.dataset.chip){ var k=el.dataset.chip, raw=el.dataset.v; var v=(k==="ui.autoStopHours")?parseFloat(raw):raw; set(k,v);
+    if(k==="vehicle"||k==="alert.mode"||k==="fuelType"){ var open=document.querySelectorAll("details[open]"), idx=[]; document.querySelectorAll("details").forEach(function(d,i){ if(d.open) idx.push(i) }); var y=window.scrollY; route(); document.querySelectorAll("details").forEach(function(d,i){ if(idx.indexOf(i)>-1) d.open=true }); window.scrollTo(0,y) }
+    else { el.parentNode.querySelectorAll(".chip").forEach(function(c){ c.classList.toggle("on",c===el) }) } return }
+  if(el.dataset.toggle){ var nk=el.dataset.toggle; set(nk,!get(nk)); el.classList.toggle("on",!!get(nk)); return }
+  if(el.dataset.back!==undefined){ if(history.length>1) history.back(); else location.hash="#home"; return }
+  if(el.dataset.go){ location.hash="#"+el.dataset.go; return }
+  if(el.dataset.del){ var p=el.dataset.del.split(":"); var arr=get("areas."+p[0]).slice(); arr.splice(+p[1],1); set("areas."+p[0],arr); route(); return }
+  var a=el.dataset.act;
+  if(a==="acc") A.openAccessibility();
+  if(a==="sample") A.sample(get("alert.mode"));
+  if(a==="copyrep") A.copyReports();
+  if(a==="saved"){ clearTimeout(t0); A.save(JSON.stringify(cfg)); toast("اتحفظت قواعدك") }
+});
+view.addEventListener("submit",function(e){
+  var f=e.target; if(!f.dataset.add) return; e.preventDefault();
+  var name=f.elements.name.value.trim(); if(!name) return;
+  var kw=f.elements.keywords.value.trim()||name;
+  var arr=get("areas."+f.dataset.add).slice(); arr.push({name:name,keywords:kw}); set("areas."+f.dataset.add,arr); route(); toast("اتضافت المنطقة");
+});
+
+route();
+</script>
+</body>
+</html>
